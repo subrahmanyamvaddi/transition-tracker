@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SE Tracker">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<title>Senior Engineer Transition Tracker</title>
+<style>
+  :root {
+    color-scheme: light;
+    --navy: #1F3864;
+    --accent: #2E74B5;
+    --bg: #F5F7FA;
+    --card: #FFFFFF;
+    --border: #E1E6ED;
+    --text: #23272F;
+    --muted: #6B7280;
+    --s1: #2E74B5;
+    --s2: #8E44AD;
+    --s3: #C0392B;
+    --s4: #16A085;
+    --s5: #D6336C;
+    --s6: #2F9E44;
+    --wb: #868E96;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 14px; line-height: 1.5;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .app { max-width: 980px; margin: 0 auto; padding: 16px 14px 60px; }
+  @media (min-width: 700px) { .app { padding: 20px 20px 60px; } }
+  header.top {
+    background: linear-gradient(135deg, var(--navy), var(--accent));
+    color: #fff; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 10px;
+  }
+  header.top h1 { margin: 0; font-size: 18px; font-weight: 700; }
+  header.top .sub { font-size: 12px; opacity: 0.9; margin-top: 4px; }
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .badge {
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.35);
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn {
+    border: 1px solid rgba(255,255,255,0.5); background: rgba(255,255,255,0.14); color: #fff;
+    border-radius: 8px; width: 34px; height: 34px; font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .sync-status { font-size: 10.5px; padding: 4px 8px; border-radius: 999px; font-weight: 700; display: flex; align-items: center; gap: 5px; }
+  .sync-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .sync-ok { background: rgba(47,158,68,0.22); }
+  .sync-ok .sync-dot { background: #6FE28A; }
+  .sync-busy { background: rgba(255,255,255,0.2); }
+  .sync-busy .sync-dot { background: #FFD666; }
+  .sync-off { background: rgba(255,255,255,0.14); }
+  .sync-off .sync-dot { background: #D9D9D9; }
+  .sync-err { background: rgba(192,57,43,0.28); }
+  .sync-err .sync-dot { background: #FF8A80; }
+
+  nav.tabs {
+    display: flex; gap: 3px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 12px; padding: 4px; margin-bottom: 16px; overflow-x: auto;
+    position: sticky; top: 8px; z-index: 5;
+  }
+  nav.tabs button {
+    flex: 1; padding: 9px 8px; border: none; background: transparent; border-radius: 9px;
+    font-size: 12.5px; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  nav.tabs button.active { background: var(--navy); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 16px; margin-bottom: 14px;
+  }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: var(--navy); }
+  .datebar { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .datebar button.nav-btn {
+    border: 1px solid var(--border); background: #fff; border-radius: 8px; width: 34px; height: 34px;
+    cursor: pointer; font-size: 15px; color: var(--navy); flex-shrink: 0;
+  }
+  .datebar input[type=date] {
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 8px; font-size: 13px; font-weight: 600;
+  }
+  .datebar .daylabel { font-weight: 700; color: var(--navy); font-size: 13.5px; }
+  .datebar .today-btn {
+    margin-left: auto; border: 1px solid var(--accent); color: var(--accent); background: #fff;
+    border-radius: 8px; padding: 7px 11px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .block {
+    display: flex; gap: 10px; padding: 12px 10px; border-radius: 10px; border: 1px solid var(--border);
+    margin-bottom: 8px; align-items: flex-start; background: #fff;
+  }
+  .block.done { background: #F3FBF5; border-color: #BFE8C8; }
+  .block .time { width: 108px; flex-shrink: 0; font-size: 11.5px; color: var(--muted); font-weight: 600; padding-top: 2px; }
+  .block .body { flex: 1; min-width: 0; }
+  .block .label-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .block .label { font-weight: 600; font-size: 13.5px; }
+  .stream-tag { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; color: #fff; }
+  .check {
+    width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--border); flex-shrink: 0;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; margin-top: 1px;
+    background: #fff; font-size: 14px; color: #fff;
+  }
+  .check.done { background: #2F9E44; border-color: #2F9E44; }
+  .note-toggle { font-size: 11.5px; color: var(--accent); cursor: pointer; margin-top: 6px; display: inline-block; font-weight: 600; }
+  .note-area {
+    width: 100%; margin-top: 8px; border: 1px solid var(--border); border-radius: 8px; padding: 8px;
+    font-size: 13px; font-family: inherit; resize: vertical; min-height: 50px; display: none;
+  }
+  .note-area.show { display: block; }
+  .note-preview { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-style: italic; }
+  textarea.journal {
+    width: 100%; min-height: 160px; border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+    font-family: inherit; font-size: 13.5px; resize: vertical;
+  }
+  .journal-list .entry { border-bottom: 1px solid var(--border); padding: 10px 0; cursor: pointer; }
+  .journal-list .entry:last-child { border-bottom: none; }
+  .journal-list .entry .d { font-weight: 700; font-size: 12.5px; color: var(--navy); }
+  .journal-list .entry .p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+  .moment-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .moment-form input[type=text] {
+    flex: 1; min-width: 200px; border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px;
+  }
+  .moment-form select {
+    border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px; font-size: 13px; background: #fff;
+  }
+  .moment-form .file-btn {
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; cursor: pointer; background: #fff;
+  }
+  .moment-form button.add {
+    background: var(--navy); color: #fff; border: none; border-radius: 8px; padding: 9px 16px;
+    font-weight: 700; font-size: 13px; cursor: pointer;
+  }
+  .moment {
+    display: flex; gap: 12px; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-top: 10px; background: #fff;
+  }
+  .moment img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; cursor: pointer; flex-shrink: 0; }
+  .moment .m-body { flex: 1; min-width: 0; }
+  .moment .m-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .moment .m-date { font-size: 11.5px; color: var(--muted); }
+  .moment .m-text { font-size: 13px; margin-top: 4px; white-space: pre-wrap; }
+  .moment .m-del { margin-left: auto; font-size: 11px; color: #C0392B; cursor: pointer; font-weight: 600; }
+  .tag-pill { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #EEF2FF; color: var(--navy); }
+  .bar-row { margin-bottom: 14px; }
+  .bar-row .bl { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #EEF1F5; border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .stat { border: 1px solid var(--border); border-radius: 10px; padding: 12px; text-align: center; background: #FAFBFD; }
+  .stat .n { font-size: 20px; font-weight: 800; color: var(--navy); }
+  .stat .l { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .roadmap-month { margin-bottom: 14px; }
+  .roadmap-month h3 { font-size: 13.5px; color: var(--navy); margin: 0 0 8px; }
+  .rm-item { display: flex; gap: 8px; align-items: flex-start; padding: 6px 0; font-size: 13px; }
+  .rm-item input { margin-top: 3px; }
+  .rm-item.checked span { text-decoration: line-through; color: var(--muted); }
+  .ref-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .ref-table th, .ref-table td { border: 1px solid var(--border); padding: 7px 8px; text-align: left; }
+  .ref-table th { background: var(--navy); color: #fff; }
+  .ref-table tr:nth-child(even) td { background: #F7F9FC; }
+  details summary { cursor: pointer; font-weight: 700; color: var(--navy); font-size: 13.5px; margin-bottom: 8px; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tb-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--navy);
+    border-radius: 8px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .storage-note { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.8); display: none; align-items: center;
+    justify-content: center; z-index: 999; cursor: zoom-out;
+  }
+  .lightbox.show { display: flex; }
+  .lightbox img { max-width: 90%; max-height: 90%; border-radius: 10px; }
+  .empty-hint { font-size: 12.5px; color: var(--muted); padding: 10px 0; }
+  input[type=file] { display: none; }
+
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none;
+    align-items: flex-start; justify-content: center; z-index: 1000; padding: 40px 16px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.show { display: flex; }
+  .modal {
+    background: #fff; border-radius: 14px; max-width: 480px; width: 100%; padding: 20px;
+  }
+  .modal h3 { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
+  .modal p { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+  .modal label { font-size: 12.5px; font-weight: 700; display: block; margin-bottom: 6px; }
+  .modal input[type=text], .modal input[type=url] {
+    width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 13px; margin-bottom: 10px;
+  }
+  .modal-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .modal-btn {
+    border: none; border-radius: 8px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .modal-btn.primary { background: var(--navy); color: #fff; }
+  .modal-btn.ghost { background: #F0F2F5; color: var(--text); }
+  .modal-close { float: right; cursor: pointer; color: var(--muted); font-size: 20px; line-height: 1; }
+  .modal-status { font-size: 12.5px; margin-top: 10px; padding: 8px 10px; border-radius: 8px; display: none; }
+  .modal-status.show { display: block; }
+  .modal-status.ok { background: #EAF7ED; color: #1E7A34; }
+  .modal-status.err { background: #FBEAEA; color: #A83232; }
+  .install-hint { font-size: 11.5px; color: var(--muted); background: #F7F9FC; border: 1px dashed var(--border); border-radius: 8px; padding: 8px 10px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div>
+      <h1>Senior Engineer Transition Tracker</h1>
+      <div class="sub" id="headerSub">Loading…</div>
+      <div class="badge-row" id="badgeRow"></div>
+    </div>
+    <div class="header-actions">
+      <div class="sync-status sync-off" id="syncStatus"><span class="sync-dot"></span><span id="syncStatusText">Not set up</span></div>
+      <button class="icon-btn" id="settingsBtn" title="Sync settings">⚙</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button data-tab="today" class="active">Today</button>
+    <button data-tab="journal">Journal</button>
+    <button data-tab="moments">Moments</button>
+    <button data-tab="progress">Progress</button>
+    <button data-tab="reference">Reference</button>
+  </nav>
+
+  <!-- TODAY -->
+  <section class="panel active" id="panel-today">
+    <div class="card">
+      <div class="datebar">
+        <button class="nav-btn" id="prevDay">‹</button>
+        <input type="date" id="dateInput">
+        <span class="daylabel" id="dayLabel"></span>
+        <button class="today-btn" id="jumpToday">Today</button>
+      </div>
+      <div id="blocksContainer"></div>
+    </div>
+  </section>
+
+  <!-- JOURNAL -->
+  <section class="panel" id="panel-journal">
+    <div class="card">
+      <div class="datebar">
+        <button class="nav-btn" id="jPrevDay">‹</button>
+        <input type="date" id="jDateInput">
+        <span class="daylabel" id="jDayLabel"></span>
+        <button class="today-btn" id="jJumpToday">Today</button>
+      </div>
+      <h2>Journal entry</h2>
+      <textarea class="journal" id="journalArea" placeholder="How did today actually go? What's on your mind — work, prep, family, confidence, anything."></textarea>
+    </div>
+    <div class="card">
+      <h2>Past entries</h2>
+      <div class="journal-list" id="journalList"></div>
+    </div>
+  </section>
+
+  <!-- MOMENTS -->
+  <section class="panel" id="panel-moments">
+    <div class="card">
+      <h2>Capture a moment</h2>
+      <div class="moment-form">
+        <select id="momentTag">
+          <option value="Win">Win</option>
+          <option value="Reflection">Reflection</option>
+          <option value="Setback">Setback</option>
+          <option value="Photo">Photo</option>
+          <option value="Family">Family</option>
+          <option value="Idea">Idea</option>
+        </select>
+        <input type="text" id="momentText" placeholder="What happened? A win, a shot you got, a hard moment, an idea worth keeping…">
+        <label class="file-btn" for="momentPhoto">📷 Add photo</label>
+        <input type="file" id="momentPhoto" accept="image/*" capture="environment">
+        <button class="add" id="addMoment">Add</button>
+      </div>
+      <div id="photoPreviewWrap" style="margin-top:8px;"></div>
+    </div>
+    <div class="card">
+      <h2>Moments log</h2>
+      <div id="momentsList"></div>
+    </div>
+  </section>
+
+  <!-- PROGRESS -->
+  <section class="panel" id="panel-progress">
+    <div class="card">
+      <h2 id="weekTitle">This week</h2>
+      <div class="stat-grid" id="statGrid"></div>
+      <div id="barContainer"></div>
+      <div class="storage-note">Stream 1 (Current Role) and daily wellbeing blocks aren't counted toward an hourly quota — they're tracked as completion streaks instead, matching how the plan frames them.</div>
+    </div>
+    <div class="card">
+      <h2>Roadmap checklist</h2>
+      <div id="roadmapContainer"></div>
+    </div>
+  </section>
+
+  <!-- REFERENCE -->
+  <section class="panel" id="panel-reference">
+    <div class="card">
+      <h2>The six streams</h2>
+      <table class="ref-table">
+        <tr><th>Stream</th><th>Goal</th><th>Weekly budget</th></tr>
+        <tr><td>1. Current Role Strength</td><td>Own visible, resume-worthy work at Tableau; log wins weekly</td><td>Folds into workday</td></tr>
+        <tr><td>2. Resume & Positioning</td><td>Quantified bullets, LinkedIn overhaul, target-role research, referrals</td><td>4.5 hrs/wk</td></tr>
+        <tr><td>3. Interview Prep</td><td>Coding, system design, behavioral, mocks</td><td>12.75 hrs/wk</td></tr>
+        <tr><td>4. Personal Projects</td><td>Flagship AI-agent project (portfolio + photo side-hustle seed)</td><td>6.75 hrs/wk</td></tr>
+        <tr><td>5. Hobbies & Skills</td><td>Photography (toward monetization), piano</td><td>5 hrs/wk</td></tr>
+        <tr><td>6. Family Time</td><td>Protected time with your wife, weekly calls home to India</td><td>10 hrs/wk</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <details open>
+        <summary>3-month roadmap summary</summary>
+        <p><b>Month 1 (Weeks 1–4) — Audit &amp; Foundation:</b> diagnostic mocks, resume rewrite, LinkedIn overhaul, pick the flagship project, lock protected family/weekend blocks.</p>
+        <p><b>Month 2 (Weeks 5–8) — Build &amp; Grind:</b> deliver the high-visibility work project, tailor resume per company, 2 system design reps/week, STAR story bank, ship flagship project v1 publicly.</p>
+        <p><b>Month 3 (Weeks 9–12) — Apply &amp; Interview:</b> finalize resume, apply (referrals first), 2–3 mocks/week, polish the flagship project as an interview story.</p>
+        <p style="color:var(--muted); font-style:italic;">Honest caveat from the plan: month 3 means "start interviewing," not "have offers." If mocks aren't at bar by week 10, extend Stream 3 by 4–6 weeks rather than interview underprepared.</p>
+      </details>
+    </div>
+    <div class="card">
+      <details>
+        <summary>2026 interview-trend notes</summary>
+        <p>AI-assisted coding rounds are now standard at Meta and spreading — practice pairing with an AI assistant live, not just solo LeetCode.</p>
+        <p>Senior-level LeetCode grinding is largely wasted time (2–4 hrs of pattern brush-up is realistic), but FAANG hasn't dropped algorithmic questions — they've shifted toward ones that are harder to Google or hand to an AI.</p>
+        <p>System design interviewers increasingly drop an AI-feature curveball mid-interview to test adaptability over memorized templates.</p>
+        <p>Meta's behavioral round is now weighted heavily enough to downlevel E5→E4 on its own.</p>
+        <p>Senior candidates are expected to reason in rough dollar-cost tradeoffs, not just Big-O.</p>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Backup</h2>
+      <div class="toolbar">
+        <button class="tb-btn" id="exportBtn">Export backup (.json)</button>
+        <button class="tb-btn" id="importBtn">Import backup</button>
+        <input type="file" id="importFile" accept="application/json">
+      </div>
+      <div class="storage-note">Sync (below, via the ⚙ icon) keeps this device and others up to date automatically once configured. Export/import is just a manual local backup on top of that.</div>
+    </div>
+  </section>
+
+</div>
+
+<div class="lightbox" id="lightbox"><img id="lightboxImg" src=""></div>
+
+<!-- Settings / Sync modal -->
+<div class="modal-backdrop" id="settingsBackdrop">
+  <div class="modal">
+    <span class="modal-close" id="closeSettings">×</span>
+    <h3>Sync across devices</h3>
+    <p>Paste the Web App URL from your Google Apps Script deployment (see the README that came with this app). Once set, this device will automatically pull the latest data on open and push changes in the background — do the same on your other devices with the same URL to keep them all in sync.</p>
+    <label for="syncUrlInput">Apps Script Web App URL</label>
+    <input type="url" id="syncUrlInput" placeholder="https://script.google.com/macros/s/XXXXX/exec">
+    <div class="modal-row">
+      <button class="modal-btn primary" id="saveSyncUrl">Save & sync now</button>
+      <button class="modal-btn ghost" id="clearSyncUrl">Clear</button>
+    </div>
+    <div class="modal-status" id="modalStatus"></div>
+    <div class="install-hint">Tip: on iPhone, open this page in Safari, tap Share → “Add to Home Screen” to install it like an app. On Android, Chrome will offer an “Install app” prompt.</div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "setp_tracker_v1";
+  var SYNC_URL_KEY = "setp_sync_url";
+  var START_DATE = new Date(2026, 7, 5); // Aug 5, 2026
+  START_DATE.setHours(0,0,0,0);
+
+  var STREAMS = {
+    S1: { name: "Current Role", color: "var(--s1)" },
+    S2: { name: "Resume & Positioning", color: "var(--s2)" },
+    S3: { name: "Interview Prep", color: "var(--s3)" },
+    S4: { name: "Personal Projects", color: "var(--s4)" },
+    S5: { name: "Hobbies & Skills", color: "var(--s5)" },
+    S6: { name: "Family Time", color: "var(--s6)" },
+    WB: { name: "Wellbeing", color: "var(--wb)" }
+  };
+
+  var WEEK_TARGETS = { S2: 270, S3: 765, S4: 405, S5: 300, S6: 600 }; // minutes, derived from the fixed schedule
+
+  var ROADMAP = {
+    1: { title: "Month 1 (Weeks 1–4) — Audit & Foundation", items: [
+      "Identify 1–2 high-visibility projects at Tableau to own; start a running “brag doc”",
+      "Full resume rewrite with quantified, XYZ-format bullets",
+      "LinkedIn overhaul; shortlist 3–5 target teams per company",
+      "Diagnostic mock coding round + diagnostic system design mock",
+      "Build a personalized DSA pattern list; start system design fundamentals",
+      "Pick the one flagship project and scope it",
+      "Lock the protected daily dinner block and one full weekend slot"
+    ]},
+    2: { title: "Month 2 (Weeks 5–8) — Build & Grind", items: [
+      "Deliver on the chosen high-visibility project",
+      "Collect manager/peer feedback as resume proof points",
+      "Tailor resume per company; start warm referral outreach",
+      "Two system design reps/week (classic + AI-curveball)",
+      "Build an 8–10 story STAR bank",
+      "Weekly mock with a peer or platform",
+      "Dedicated AI-assisted-coding practice reps",
+      "Ship flagship project v1 publicly (repo + writeup)",
+      "Start the photography portfolio site"
+    ]},
+    3: { title: "Month 3 (Weeks 9–12) — Apply & Interview", items: [
+      "Finalize resume; apply to targeted roles (referrals first)",
+      "Track every application in one place",
+      "2–3 mocks/week: coding, system design, behavioral",
+      "Full timed loop simulations",
+      "Specific reps on AI-assisted coding pairing",
+      "Polish the flagship project into a clean interview story",
+      "Defend the family time block — hardest month to protect it"
+    ]}
+  };
+
+  function pad(n){ return n < 10 ? "0" + n : "" + n; }
+  function fmtDate(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
+  function parseDate(s){ var p = s.split("-"); var d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10)); d.setHours(0,0,0,0); return d; }
+  function dayOfWeek(d){ return d.getDay(); }
+  function addDays(d, n){ var r = new Date(d); r.setDate(r.getDate()+n); return r; }
+  function getMonday(d){ var day = d.getDay(); var diff = (day === 0 ? -6 : 1 - day); var m = new Date(d); m.setDate(d.getDate()+diff); m.setHours(0,0,0,0); return m; }
+  function niceDateLabel(d){
+    var opts = { weekday: "long", month: "short", day: "numeric", year: "numeric" };
+    return d.toLocaleDateString("en-US", opts);
+  }
+
+  function weekAndMonth(d){
+    var days = Math.floor((d - START_DATE) / 86400000);
+    var week = Math.floor(days / 7) + 1;
+    if (days < 0) return { week: 0, month: "Pre-plan" };
+    var month = week <= 4 ? 1 : week <= 8 ? 2 : week <= 12 ? 3 : "Extended";
+    return { week: week, month: month };
+  }
+
+  // ---- Block definitions ----
+  function weekdayBlocks(dow){
+    var isMWF = (dow === 1 || dow === 3 || dow === 5);
+    return [
+      { id:"wd1", time:"6:00 – 6:30 AM", label:"Wake up & get ready", streams:{ WB:30 } },
+      { id:"wd2", time:"6:30 – 8:00 AM", label: isMWF ? "Deep work: coding / DSA practice" : "Deep work: system design practice", streams:{ S3:90 } },
+      { id:"wd3", time:"8:00 – 9:00 AM", label:"Shower, breakfast + coffee", streams:{ WB:60 } },
+      { id:"wd4", time:"9:00 – 10:00 AM", label:"Flagship project block", streams:{ S4:60 } },
+      { id:"wd5", time:"10:00 AM – 4:00 PM", label:"Work — own visible work, log wins", streams:{ S1:360 }, noteHint:"What did you ship or log as a win today?" },
+      { id:"wd6", time:"4:00 – 4:30 PM", label:"Decompress", streams:{ WB:30 } },
+      { id:"wd7", time:"4:30 – 5:30 PM", label:"Behavioral prep / resume / mock scheduling", streams:{ S2:30, S3:30 } },
+      { id:"wd8", time:"5:30 – 7:00 PM", label:"Workout (run/gym)", streams:{ WB:90 } },
+      { id:"wd9", time:"7:00 – 8:00 PM", label:"Dinner + time with your wife", streams:{ S6:60 } },
+      { id:"wd10", time:"8:00 – 9:00 PM", label: isMWF ? "Photography edit / planning" : "Piano practice", streams:{ S5:60 } },
+      { id:"wd11", time:"9:00 – 10:00 PM", label:"Call home to India / free family time", streams:{ S6:60 } },
+      { id:"wd12", time:"10:00 – 11:00 PM", label:"Wind down — no screens", streams:{ WB:60 } }
+    ];
+  }
+  function saturdayBlocks(){
+    return [
+      { id:"sa1", time:"Morning (until ~1:00 PM)", label:"Free — family, photography outing, sleep in", streams:{} },
+      { id:"sa2", time:"1:00 – 4:30 PM", label:"Protected block: mock interview + system design + project work", streams:{ S3:105, S4:105 } },
+      { id:"sa3", time:"4:30 PM onward", label:"Family, dinner out, rest", streams:{} }
+    ];
+  }
+  function sundayBlocks(){
+    return [
+      { id:"su1", time:"Morning", label:"Family, rest, call to India, week planning", streams:{} },
+      { id:"su2", time:"1:00 – 4:00 PM", label:"Protected block: resume/applications + weekly review + light coding", streams:{ S2:120, S3:60 } },
+      { id:"su3", time:"4:00 PM onward", label:"Family dinner, wind down, prep for week", streams:{} }
+    ];
+  }
+  function getBlocksForDate(d){
+    var dow = dayOfWeek(d);
+    if (dow === 0) return sundayBlocks();
+    if (dow === 6) return saturdayBlocks();
+    return weekdayBlocks(dow);
+  }
+
+  // ---- State ----
+  var state = null;
+  function defaultState(){ return { version: 1, days: {}, moments: [], roadmapChecklist: {}, updatedAt: 0 }; }
+  function loadLocalState(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if (!parsed.days) parsed.days = {};
+      if (!parsed.moments) parsed.moments = [];
+      if (!parsed.roadmapChecklist) parsed.roadmapChecklist = {};
+      if (!parsed.updatedAt) parsed.updatedAt = 0;
+      return parsed;
+    } catch(e){ return defaultState(); }
+  }
+  function saveLocalOnly(){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch(e){ console.warn("Local save failed", e); }
+  }
+  function touch(){ state.updatedAt = Date.now(); }
+  function saveState(){
+    touch();
+    saveLocalOnly();
+    scheduleSync();
+  }
+  function ensureDay(key){
+    if (!state.days[key]) state.days[key] = { blocks: {}, journal: "" };
+    if (!state.days[key].blocks) state.days[key].blocks = {};
+    return state.days[key];
+  }
+
+  state = loadLocalState();
+
+  // ================= SYNC =================
+  var syncUrl = localStorage.getItem(SYNC_URL_KEY) || "";
+  var syncTimer = null;
+  var pollTimer = null;
+  var syncing = false;
+
+  function setSyncStatus(kind, text){
+    var el = document.getElementById("syncStatus");
+    var txt = document.getElementById("syncStatusText");
+    el.className = "sync-status sync-" + kind;
+    txt.textContent = text;
+  }
+
+  function refreshSyncBadge(){
+    if (!syncUrl) { setSyncStatus("off", "Not set up"); return; }
+    if (!navigator.onLine) { setSyncStatus("err", "Offline"); return; }
+    setSyncStatus("ok", "Synced");
+  }
+
+  function mergeIncoming(remote){
+    if (!remote) return false;
+    var remoteTime = remote.updatedAt || 0;
+    if (remoteTime > state.updatedAt) {
+      state = remote;
+      if (!state.days) state.days = {};
+      if (!state.moments) state.moments = [];
+      if (!state.roadmapChecklist) state.roadmapChecklist = {};
+      saveLocalOnly();
+      return true;
+    }
+    return false;
+  }
+
+  function pullRemote(cb){
+    if (!syncUrl) { if (cb) cb(false); return; }
+    setSyncStatus("busy", "Syncing…");
+    fetch(syncUrl, { method: "GET" })
+      .then(function(r){ return r.json(); })
+      .then(function(resp){
+        var changed = false;
+        if (resp && resp.ok && resp.state) changed = mergeIncoming(resp.state);
+        refreshSyncBadge();
+        if (cb) cb(changed);
+      })
+      .catch(function(err){
+        console.warn("Pull failed", err);
+        setSyncStatus("err", "Offline");
+        if (cb) cb(false);
+      });
+  }
+
+  function pushRemote(){
+    if (!syncUrl) return;
+    setSyncStatus("busy", "Syncing…");
+    var payload = JSON.stringify(state);
+    fetch(syncUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" }, // avoids CORS preflight against Apps Script
+      body: payload
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(resp){
+        if (resp && resp.ok && resp.state) {
+          var changed = mergeIncoming(resp.state);
+          if (changed) renderAll();
+        }
+        refreshSyncBadge();
+      })
+      .catch(function(err){
+        console.warn("Push failed", err);
+        setSyncStatus("err", "Offline — will retry");
+      });
+  }
+
+  function scheduleSync(){
+    if (!syncUrl) return;
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(pushRemote, 2500);
+  }
+
+  function startPolling(){
+    clearInterval(pollTimer);
+    if (!syncUrl) return;
+    pollTimer = setInterval(function(){
+      if (document.visibilityState === "visible") {
+        pullRemote(function(changed){ if (changed) renderAll(); });
+      }
+    }, 60000);
+  }
+
+  window.addEventListener("online", refreshSyncBadge);
+  window.addEventListener("offline", refreshSyncBadge);
+  document.addEventListener("visibilitychange", function(){
+    if (document.visibilityState === "visible" && syncUrl) {
+      pullRemote(function(changed){ if (changed) renderAll(); });
+    }
+  });
+  window.addEventListener("pagehide", function(){
+    if (syncUrl && navigator.sendBeacon) {
+      try {
+        var blob = new Blob([JSON.stringify(state)], { type: "text/plain;charset=utf-8" });
+        navigator.sendBeacon(syncUrl, blob);
+      } catch(e){}
+    }
+  });
+
+  // ---- Settings modal ----
+  document.getElementById("settingsBtn").addEventListener("click", function(){
+    document.getElementById("syncUrlInput").value = syncUrl;
+    document.getElementById("modalStatus").className = "modal-status";
+    document.getElementById("settingsBackdrop").classList.add("show");
+  });
+  document.getElementById("closeSettings").addEventListener("click", function(){
+    document.getElementById("settingsBackdrop").classList.remove("show");
+  });
+  document.getElementById("settingsBackdrop").addEventListener("click", function(e){
+    if (e.target === this) this.classList.remove("show");
+  });
+  document.getElementById("clearSyncUrl").addEventListener("click", function(){
+    syncUrl = "";
+    localStorage.removeItem(SYNC_URL_KEY);
+    document.getElementById("syncUrlInput").value = "";
+    refreshSyncBadge();
+    clearInterval(pollTimer);
+  });
+  document.getElementById("saveSyncUrl").addEventListener("click", function(){
+    var val = document.getElementById("syncUrlInput").value.trim();
+    var statusEl = document.getElementById("modalStatus");
+    if (!val) { statusEl.className = "modal-status show err"; statusEl.textContent = "Paste your Apps Script Web App URL first."; return; }
+    syncUrl = val;
+    localStorage.setItem(SYNC_URL_KEY, syncUrl);
+    statusEl.className = "modal-status show"; statusEl.textContent = "Connecting…";
+    pullRemote(function(changed){
+      if (changed) renderAll();
+      pushRemote();
+      statusEl.className = "modal-status show ok";
+      statusEl.textContent = "Connected. This device is now syncing.";
+      startPolling();
+    });
+  });
+
+  // ---- Tabs ----
+  var tabButtons = document.querySelectorAll("nav.tabs button");
+  tabButtons.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      tabButtons.forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+      document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "journal") renderJournalTab();
+      if (btn.dataset.tab === "moments") renderMoments();
+      if (btn.dataset.tab === "progress") renderProgress();
+    });
+  });
+
+  // ---- Header ----
+  function renderHeader(){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var wm = weekAndMonth(today);
+    document.getElementById("headerSub").textContent = niceDateLabel(today) + " · plan started Aug 5, 2026";
+    var badgeRow = document.getElementById("badgeRow");
+    badgeRow.innerHTML = "";
+    var b1 = document.createElement("div"); b1.className = "badge";
+    b1.textContent = wm.week > 0 ? ("Week " + wm.week + " of 12") : "Before plan start";
+    var b2 = document.createElement("div"); b2.className = "badge";
+    b2.textContent = typeof wm.month === "number" ? ("Month " + wm.month) : wm.month;
+    badgeRow.appendChild(b1); badgeRow.appendChild(b2);
+  }
+
+  // ---- Today panel ----
+  var selectedDate = new Date(); selectedDate.setHours(0,0,0,0);
+
+  function renderToday(){
+    document.getElementById("dateInput").value = fmtDate(selectedDate);
+    document.getElementById("dayLabel").textContent = niceDateLabel(selectedDate);
+    var key = fmtDate(selectedDate);
+    var dayData = ensureDay(key);
+    var blocks = getBlocksForDate(selectedDate);
+    var container = document.getElementById("blocksContainer");
+    container.innerHTML = "";
+    blocks.forEach(function(b){
+      var bd = dayData.blocks[b.id] || { done:false, note:"" };
+      var el = document.createElement("div");
+      el.className = "block" + (bd.done ? " done" : "");
+
+      var timeEl = document.createElement("div"); timeEl.className = "time"; timeEl.textContent = b.time;
+
+      var check = document.createElement("div");
+      check.className = "check" + (bd.done ? " done" : "");
+      check.textContent = bd.done ? "✓" : "";
+      check.addEventListener("click", function(){
+        bd.done = !bd.done;
+        dayData.blocks[b.id] = bd;
+        saveState();
+        renderToday();
+      });
+
+      var body = document.createElement("div"); body.className = "body";
+      var labelRow = document.createElement("div"); labelRow.className = "label-row";
+      var label = document.createElement("span"); label.className = "label"; label.textContent = b.label;
+      labelRow.appendChild(label);
+      Object.keys(b.streams || {}).forEach(function(sid){
+        var tag = document.createElement("span"); tag.className = "stream-tag";
+        tag.style.background = STREAMS[sid].color; tag.textContent = STREAMS[sid].name;
+        labelRow.appendChild(tag);
+      });
+      body.appendChild(labelRow);
+
+      var toggle = document.createElement("span"); toggle.className = "note-toggle";
+      var hasNote = bd.note && bd.note.trim().length > 0;
+      toggle.textContent = hasNote ? "Edit note" : "+ Add note";
+      var noteArea = document.createElement("textarea");
+      noteArea.className = "note-area";
+      noteArea.placeholder = b.noteHint || "Notes for this block…";
+      noteArea.value = bd.note || "";
+      var preview = document.createElement("div"); preview.className = "note-preview";
+      if (hasNote) preview.textContent = bd.note.length > 90 ? bd.note.slice(0,90) + "…" : bd.note;
+
+      toggle.addEventListener("click", function(){
+        noteArea.classList.toggle("show");
+      });
+      var saveTimer = null;
+      noteArea.addEventListener("input", function(){
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(function(){
+          bd.note = noteArea.value;
+          dayData.blocks[b.id] = bd;
+          saveState();
+          var has = bd.note && bd.note.trim().length > 0;
+          toggle.textContent = has ? "Edit note" : "+ Add note";
+          preview.textContent = has ? (bd.note.length > 90 ? bd.note.slice(0,90) + "…" : bd.note) : "";
+        }, 400);
+      });
+
+      body.appendChild(toggle);
+      body.appendChild(noteArea);
+      body.appendChild(preview);
+
+      el.appendChild(timeEl);
+      el.appendChild(check);
+      el.appendChild(body);
+      container.appendChild(el);
+    });
+  }
+
+  document.getElementById("prevDay").addEventListener("click", function(){ selectedDate = addDays(selectedDate, -1); renderToday(); });
+  document.getElementById("dateInput").addEventListener("change", function(e){ selectedDate = parseDate(e.target.value); renderToday(); });
+  document.getElementById("jumpToday").addEventListener("click", function(){ selectedDate = new Date(); selectedDate.setHours(0,0,0,0); renderToday(); });
+  document.getElementById("dayLabel").insertAdjacentHTML("afterend", '<button class="nav-btn" id="nextDay">›</button>');
+  document.getElementById("nextDay").addEventListener("click", function(){ selectedDate = addDays(selectedDate, 1); renderToday(); });
+
+  // ---- Journal panel ----
+  var journalDate = new Date(); journalDate.setHours(0,0,0,0);
+  function renderJournalTab(){
+    document.getElementById("jDateInput").value = fmtDate(journalDate);
+    document.getElementById("jDayLabel").textContent = niceDateLabel(journalDate);
+    var key = fmtDate(journalDate);
+    var dayData = ensureDay(key);
+    var area = document.getElementById("journalArea");
+    area.value = dayData.journal || "";
+    renderJournalList();
+  }
+  var jSaveTimer = null;
+  document.getElementById("journalArea").addEventListener("input", function(e){
+    clearTimeout(jSaveTimer);
+    jSaveTimer = setTimeout(function(){
+      var key = fmtDate(journalDate);
+      ensureDay(key).journal = e.target.value;
+      saveState();
+      renderJournalList();
+    }, 400);
+  });
+  document.getElementById("jPrevDay").addEventListener("click", function(){ journalDate = addDays(journalDate, -1); renderJournalTab(); });
+  document.getElementById("jJumpToday").addEventListener("click", function(){ journalDate = new Date(); journalDate.setHours(0,0,0,0); renderJournalTab(); });
+  document.getElementById("jDateInput").addEventListener("change", function(e){ journalDate = parseDate(e.target.value); renderJournalTab(); });
+  document.getElementById("jDayLabel").insertAdjacentHTML("afterend", '<button class="nav-btn" id="jNextDay">›</button>');
+  document.getElementById("jNextDay").addEventListener("click", function(){ journalDate = addDays(journalDate, 1); renderJournalTab(); });
+
+  function renderJournalList(){
+    var list = document.getElementById("journalList");
+    var keys = Object.keys(state.days).filter(function(k){ return state.days[k].journal && state.days[k].journal.trim().length > 0; });
+    keys.sort().reverse();
+    list.innerHTML = "";
+    if (keys.length === 0) { list.innerHTML = '<div class="empty-hint">No journal entries yet.</div>'; return; }
+    keys.forEach(function(k){
+      var txt = state.days[k].journal;
+      var entry = document.createElement("div"); entry.className = "entry";
+      var d = document.createElement("div"); d.className = "d"; d.textContent = niceDateLabel(parseDate(k));
+      var p = document.createElement("div"); p.className = "p"; p.textContent = txt.length > 140 ? txt.slice(0,140) + "…" : txt;
+      entry.appendChild(d); entry.appendChild(p);
+      entry.addEventListener("click", function(){ journalDate = parseDate(k); renderJournalTab(); });
+      list.appendChild(entry);
+    });
+  }
+
+  // ---- Moments panel ----
+  var pendingPhoto = null;
+  document.getElementById("momentPhoto").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if (!file) { pendingPhoto = null; document.getElementById("photoPreviewWrap").innerHTML = ""; return; }
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      var img = new Image();
+      img.onload = function(){
+        var maxDim = 640;
+        var scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pendingPhoto = canvas.toDataURL("image/jpeg", 0.6);
+        document.getElementById("photoPreviewWrap").innerHTML =
+          '<img src="' + pendingPhoto + '" style="max-height:100px;border-radius:8px;">';
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("addMoment").addEventListener("click", function(){
+    var text = document.getElementById("momentText").value.trim();
+    var tag = document.getElementById("momentTag").value;
+    if (!text && !pendingPhoto) return;
+    var now = new Date();
+    state.moments.push({
+      id: "m" + Date.now(),
+      dateISO: fmtDate(now),
+      timeLabel: now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+      text: text,
+      tag: tag,
+      photo: pendingPhoto,
+      createdAt: now.getTime()
+    });
+    saveState();
+    document.getElementById("momentText").value = "";
+    document.getElementById("momentPhoto").value = "";
+    pendingPhoto = null;
+    document.getElementById("photoPreviewWrap").innerHTML = "";
+    renderMoments();
+  });
+
+  function renderMoments(){
+    var list = document.getElementById("momentsList");
+    list.innerHTML = "";
+    var items = state.moments.slice().sort(function(a,b){ return b.createdAt - a.createdAt; });
+    if (items.length === 0) { list.innerHTML = '<div class="empty-hint">No moments captured yet — log a win, a photo, or a reflection above.</div>'; return; }
+    items.forEach(function(m){
+      var el = document.createElement("div"); el.className = "moment";
+      if (m.photo) {
+        var img = document.createElement("img"); img.src = m.photo;
+        img.addEventListener("click", function(){
+          document.getElementById("lightboxImg").src = m.photo;
+          document.getElementById("lightbox").classList.add("show");
+        });
+        el.appendChild(img);
+      }
+      var body = document.createElement("div"); body.className = "m-body";
+      var top = document.createElement("div"); top.className = "m-top";
+      var tagEl = document.createElement("span"); tagEl.className = "tag-pill"; tagEl.textContent = m.tag;
+      var dateEl = document.createElement("span"); dateEl.className = "m-date";
+      dateEl.textContent = niceDateLabel(parseDate(m.dateISO)) + " · " + m.timeLabel;
+      var del = document.createElement("span"); del.className = "m-del"; del.textContent = "Delete";
+      del.addEventListener("click", function(){
+        state.moments = state.moments.filter(function(x){ return x.id !== m.id; });
+        saveState(); renderMoments();
+      });
+      top.appendChild(tagEl); top.appendChild(dateEl); top.appendChild(del);
+      var textEl = document.createElement("div"); textEl.className = "m-text"; textEl.textContent = m.text;
+      body.appendChild(top); body.appendChild(textEl);
+      el.appendChild(body);
+      list.appendChild(el);
+    });
+  }
+  document.getElementById("lightbox").addEventListener("click", function(){ this.classList.remove("show"); });
+
+  // ---- Progress panel ----
+  function computeWeekStats(anchorDate){
+    var monday = getMonday(anchorDate);
+    var totals = { S1:0, S2:0, S3:0, S4:0, S5:0, S6:0, WB:0 };
+    var workDaysOwned = 0, workDaysTotal = 0, fitnessDone = 0, fitnessTotal = 0;
+    for (var i = 0; i < 7; i++) {
+      var d = addDays(monday, i);
+      var key = fmtDate(d);
+      var dayData = state.days[key];
+      var blocks = getBlocksForDate(d);
+      blocks.forEach(function(b){
+        var bd = dayData && dayData.blocks ? dayData.blocks[b.id] : null;
+        var done = bd && bd.done;
+        if (b.id === "wd8") { fitnessTotal++; if (done) fitnessDone++; }
+        if (b.id === "wd5") { workDaysTotal++; if (done) workDaysOwned++; }
+        if (done) {
+          Object.keys(b.streams || {}).forEach(function(sid){ totals[sid] += b.streams[sid]; });
+        }
+      });
+    }
+    return { totals: totals, workDaysOwned: workDaysOwned, workDaysTotal: workDaysTotal, fitnessDone: fitnessDone, fitnessTotal: fitnessTotal, weekStart: monday };
+  }
+
+  function renderProgress(){
+    var today = new Date(); today.setHours(0,0,0,0);
+    var stats = computeWeekStats(today);
+    var wm = weekAndMonth(today);
+    document.getElementById("weekTitle").textContent = "Week of " + niceDateLabel(stats.weekStart) + (wm.week > 0 ? (" · Program week " + wm.week) : "");
+
+    var statGrid = document.getElementById("statGrid");
+    statGrid.innerHTML = "";
+    function stat(n, l){
+      var s = document.createElement("div"); s.className = "stat";
+      s.innerHTML = '<div class="n">' + n + '</div><div class="l">' + l + '</div>';
+      return s;
+    }
+    statGrid.appendChild(stat(stats.workDaysOwned + "/" + stats.workDaysTotal, "Work days owned"));
+    statGrid.appendChild(stat(stats.fitnessDone + "/" + stats.fitnessTotal, "Workouts done"));
+    var journaledThisWeek = 0;
+    for (var i=0;i<7;i++){ var d=addDays(stats.weekStart,i); var dd=state.days[fmtDate(d)]; if(dd && dd.journal && dd.journal.trim()) journaledThisWeek++; }
+    statGrid.appendChild(stat(journaledThisWeek + "/7", "Days journaled"));
+    statGrid.appendChild(stat(state.moments.length, "Moments (all-time)"));
+
+    var barContainer = document.getElementById("barContainer");
+    barContainer.innerHTML = "";
+    ["S2","S3","S4","S5","S6"].forEach(function(sid){
+      var minutes = stats.totals[sid];
+      var target = WEEK_TARGETS[sid];
+      var pct = Math.min(100, Math.round((minutes / target) * 100));
+      var row = document.createElement("div"); row.className = "bar-row";
+      var hrs = (minutes/60).toFixed(1);
+      var targetHrs = (target/60).toFixed(0);
+      row.innerHTML = '<div class="bl"><span>' + STREAMS[sid].name + '</span><span>' + hrs + ' / ' + targetHrs + ' hrs</span></div>' +
+        '<div class="bar-track"><div class="bar-fill" style="width:' + pct + '%; background:' + STREAMS[sid].color + ';"></div></div>';
+      barContainer.appendChild(row);
+    });
+
+    renderRoadmap();
+  }
+
+  function renderRoadmap(){
+    var container = document.getElementById("roadmapContainer");
+    container.innerHTML = "";
+    [1,2,3].forEach(function(m){
+      var monthDiv = document.createElement("div"); monthDiv.className = "roadmap-month";
+      var h = document.createElement("h3"); h.textContent = ROADMAP[m].title;
+      monthDiv.appendChild(h);
+      ROADMAP[m].items.forEach(function(item, idx){
+        var id = "m" + m + "-" + idx;
+        var checked = !!state.roadmapChecklist[id];
+        var row = document.createElement("div"); row.className = "rm-item" + (checked ? " checked" : "");
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = checked;
+        cb.addEventListener("change", function(){
+          state.roadmapChecklist[id] = cb.checked;
+          saveState();
+          row.classList.toggle("checked", cb.checked);
+        });
+        var span = document.createElement("span"); span.textContent = item;
+        row.appendChild(cb); row.appendChild(span);
+        monthDiv.appendChild(row);
+      });
+      container.appendChild(monthDiv);
+    });
+  }
+
+  // ---- Export / Import ----
+  document.getElementById("exportBtn").addEventListener("click", function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "transition-tracker-backup-" + fmtDate(new Date()) + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById("importBtn").addEventListener("click", function(){
+    document.getElementById("importFile").click();
+  });
+  document.getElementById("importFile").addEventListener("change", function(e){
+    var file = e.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try {
+        var parsed = JSON.parse(ev.target.result);
+        if (!confirm("Import this backup? This will replace your current tracker data.")) return;
+        state = parsed;
+        if (!state.days) state.days = {};
+        if (!state.moments) state.moments = [];
+        if (!state.roadmapChecklist) state.roadmapChecklist = {};
+        touch();
+        saveLocalOnly();
+        scheduleSync();
+        renderAll();
+      } catch(err){ alert("Couldn't read that file as a valid backup."); }
+    };
+    reader.readAsText(file);
+  });
+
+  function renderAll(){
+    renderHeader();
+    renderToday();
+    renderJournalTab();
+    renderMoments();
+    renderProgress();
+  }
+
+  renderAll();
+  refreshSyncBadge();
+  if (syncUrl) {
+    pullRemote(function(changed){ if (changed) renderAll(); });
+    startPolling();
+  }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(e){ console.warn("SW register failed", e); });
+    });
+  }
+})();
+</script>
+</body>
+</html>
